@@ -12,6 +12,18 @@ FIELD_RULES = CONFIG['fields']
 SAMPLE = ROOT / 'sample_data' / 'pattern-stock.json'
 ROUTE = '/api/' + COMMAND
 
+
+def remaining_stock(record, occupied, at):
+    latest = {}
+    for receipt in occupied:
+        existing = latest.get(receipt['request'])
+        if existing is None or existing.get('at', 0) <= receipt.get('at', 0):
+            latest[receipt['request']] = receipt
+    claims = [receipt.get('units',1) for receipt in latest.values() if receipt['opens'] <= at < receipt['closes']]
+    if any(type(amount) is not int or amount <= 0 for amount in claims):
+        return 0
+    return max(0, record['stock'] - sum(claims))
+
 def sample_document():
     return decode(SAMPLE.read_bytes())
 

@@ -120,20 +120,60 @@ def published_families(index, references, wanted, level):
     return pieces
 
 
-def domain_lane(postings, intent, candidates):
+def request_parameters(intent):
     wanted = intent.facts.get('families')
     if not isinstance(wanted,list) or not all(isinstance(technique,str) for technique in wanted):
-        return {}
+        return None
     bundles = intent.facts.get('bundles')
     if type(bundles) is not int or bundles < 1:
-        return {}
-    techniques = published_families(postings.documents,candidates,set(wanted),intent.facts.get('level'))
-    kit = intent.facts.get('include_kit') is True
-    priorities = Counter()
-    for _, slips in sorted(techniques.items()):
-        possible = [packet for packet,(stock,cap,requires_kit) in slips.items() if min(stock,cap) >= bundles and (kit or not requires_kit)]
+        return None
+    return set(wanted), bundles, intent.facts.get('include_kit') is True
+
+
+def servable_families(index, references, wanted, level, bundles, kit):
+    ready = {}
+    for name, slips in sorted(published_families(index,references,wanted,level).items()):
+        possible = [packet for packet,(stock,cap,requires_kit) in slips.items()
+                    if min(stock,cap) >= bundles and (kit or not requires_kit)]
         if possible:
-            rarity = 1.0 / len(possible)
-            for packet in possible:
-                priorities[packet] += rarity
+            ready[name] = possible
+    return ready
+
+
+def domain_lane(postings, intent, candidates):
+    parameters = request_parameters(intent)
+    if parameters is None:
+        return {}
+    wanted, bundles, kit = parameters
+    ready = servable_families(postings.documents,candidates,wanted,intent.facts.get('level'),bundles,kit)
+    priorities = Counter()
+    for _, possible in ready.items():
+        rarity = 1.0 / len(possible)
+        for packet in possible:
+            priorities[packet] += rarity
     return priorities
+
+
+def top_up_coverage(scores, indexed, intent, visible, cap):
+    """Keep a candidate for each named technique despite lane-budget truncation."""
+    if not any({'lexical','character'} & set(evidence) for _, evidence in scores.values()):
+        return scores
+    parameters = request_parameters(intent)
+    if parameters is None:
+        return scores
+    wanted, bundles, kit = parameters
+    ready = servable_families(indexed.documents,visible,wanted,intent.facts.get('level'),bundles,kit)
+    covered = {name for name, possible in ready.items() if any(packet in scores for packet in possible)}
+    enriched = dict(scores)
+    additions = 0
+    for name in sorted(ready):
+        if name in covered:
+            continue
+        choices = [packet for packet in ready[name] if packet not in enriched]
+        if not choices:
+            continue
+        best = min(choices,key=lambda packet: (-indexed.documents[packet]['fields']['freshness'],packet))
+        additions += 1
+        enriched[best] = (1.0 / (28 + cap + additions), ('domain',))
+        covered.update(other for other, possible in ready.items() if best in possible)
+    return enriched

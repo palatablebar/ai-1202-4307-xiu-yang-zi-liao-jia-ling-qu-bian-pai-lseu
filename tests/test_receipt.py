@@ -82,6 +82,7 @@ class TestReceipt(Workspace):
             self.assertEqual(portions['considered'],portions['eligible']+portions['withheld'])
         self.assertEqual(actual['rollback']['suppressed'],['archived-proof'])
         self.assertEqual(actual['normal']['rows'][0]['reason'],self.case['expect']['baseline'])
+        self.assertEqual(actual['degraded']['business_result']['shortages'],['metal-thread'])
 
     def test_http_dispatch_permissions_and_normal_result(self):
         status,health=dispatch(self.desk,'GET','/healthz')

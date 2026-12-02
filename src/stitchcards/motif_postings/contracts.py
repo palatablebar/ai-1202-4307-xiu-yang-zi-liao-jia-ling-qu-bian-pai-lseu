@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from ..domain import remaining_stock
+
 
 @dataclass(frozen=True)
 class Hit:
@@ -25,4 +27,7 @@ def visible_listing(row, actor, instant, signal):
     if signal is not None:
         if signal.blocked or (signal.audience is not None and not actor.permits(signal.audience)):
             return False
+    occupied = signal.reservations if signal is not None else ()
+    if remaining_stock(row['fields'], occupied, instant) <= 0:
+        return False
     return bool(row['audience']) and (signal is None or signal.audience != ()) and actor.permits(row['audience'])

@@ -52,7 +52,18 @@ class TestDecision(Workspace):
         evidence = [(r.hit.row['key'],r.reason,r.details) for r in after.allowed]
         previous = [(r.hit.row['key'],r.reason,r.details) for r in before.allowed]
         self.assertNotEqual(evidence,previous)
-        self.assertIn('READING_PACKET_STOCK_LOW', {entry.reason for entry in after.withheld})
+        considered = {entry.hit.row['key'] for entry in (*after.allowed,*after.withheld)}
+        self.assertNotIn('desk-a',considered)
+        self.assertEqual({entry.hit.row['key'] for entry in after.allowed},{'desk-b'})
+
+    def test_fully_reserved_listing_names_the_shortage(self):
+        self.install_catalog()
+        self.install_observations()
+        for event in self.case['after']:
+            self.desk.update(event)
+        result=self.desk.lookup({**self.case['normal'],'request':'shortage-view','at':self.at+90},self.reader)
+        self.assertEqual([row['key'] for row in result['rows']],['desk-b'])
+        self.assertEqual(result['business_result']['shortages'],['metal-thread'])
 
     def test_each_candidate_has_exactly_one_disposition(self):
         self.install_catalog()
@@ -61,6 +72,47 @@ class TestDecision(Workspace):
         accepted=[entry.hit.row['key'] for entry in (*choices.allowed,*choices.withheld)]
         self.assertCountEqual(accepted,[hit.row['key'] for hit in supply.hits])
         self.assertTrue(all(hit.hit.edition==1 for hit in choices.allowed))
+
+    def test_front_page_offers_each_named_technique(self):
+        # TRAP-59: the first screen must leave a choice for every named technique.
+        root=self.case['feed']['rows'][0]
+        def packet(key,label,families,freshness):
+            row=dict(root)
+            row.update(key=key,label=label,group='front')
+            row['fields']={**root['fields'],'families':families,'freshness':freshness}
+            return row
+        rows=[packet('popular-one','织金一号',['couching'],8),
+              packet('popular-two','织金二号',['couching'],8),
+              packet('niche-one','打籽一号',['seed-stitch'],0)]
+        self.desk.stage({'batch':'front-feed','rows':rows})
+        self.desk.release({'batch':'front-feed','expected':0,'aliases':self.case['aliases'],'at':self.at})
+        result=self.desk.lookup({**self.case['normal'],'request':'front-page','query':'绣样','limit':2,
+                                 'facts':{'level':1,'bundles':1,'include_kit':False,
+                                          'families':['couching','seed-stitch'],'min_left':0}},self.reader)
+        self.assertEqual(len(result['rows']),2)
+        offered={technique for row in result['rows'] for technique in row['details']['techniques']}
+        self.assertEqual(offered,{'couching','seed-stitch'})
+        self.assertEqual(result['business_result']['shortages'],[])
+
+    def test_out_of_stock_technique_is_named_and_backfill_follows_setting(self):
+        # TRAP-60: a technique with no supply is named; its slot stays empty or is backfilled.
+        self.install_catalog()
+        self.install_observations()
+        facts={**self.case['normal']['facts'],'families':['outline','metal-thread','flat-stitch','gold-wrapped']}
+        filled=self.desk.lookup({**self.case['normal'],'request':'backfill-on','facts':facts,'limit':2},self.reader)
+        self.assertEqual(filled['business_result']['shortages'],['gold-wrapped'])
+        self.assertTrue(filled['business_result']['backfill'])
+        self.assertEqual(len(filled['rows']),2)
+        spared=self.desk.lookup({**self.case['normal'],'request':'backfill-off',
+                                 'facts':{**facts,'backfill':False},'limit':2},self.reader)
+        self.assertEqual(spared['business_result']['shortages'],['gold-wrapped'])
+        self.assertFalse(spared['business_result']['backfill'])
+        self.assertEqual(len(spared['rows']),1)
+
+    def test_backfill_fact_must_be_boolean(self):
+        self.install_catalog()
+        with self.assertRaisesRegex(Problem,'QUERY_BOOLEAN_REQUIRED'):
+            self.choose(facts={**self.case['normal']['facts'],'backfill':'yes'})
 
     def test_rejects_unknown_request_facts(self):
         self.install_catalog()

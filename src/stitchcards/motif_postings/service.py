@@ -1,12 +1,18 @@
 from functools import lru_cache
 from .contracts import Hit, Retrieval, visible_listing
-from .postings import Postings, domain_lane, rank_fuse
+from .postings import Postings, domain_lane, rank_fuse, top_up_coverage
 from ..primitives import Problem, decode, stable
 
 
 @lru_cache(maxsize=12)
 def scoped_index(serialized, stamp):
     return Postings(decode(serialized))
+
+
+def ordered_candidates(scores):
+    """Candidates with text evidence always outrank rarity-only ones."""
+    return sorted(scores,key=lambda ref: (not ({'lexical','character'} & set(scores[ref][1])),
+                                          -scores[ref][0],ref))
 
 
 def retrieve(intent, edition, frame, live):
@@ -25,9 +31,11 @@ def retrieve(intent, edition, frame, live):
     exact = indexed.secondary(terms,visible)
     palette = domain_lane(indexed,intent,set(broad).union(exact))
     counts = {name:len(values) for name,values in zip(route_labels,(broad,exact,palette),strict=True)}
-    scores = rank_fuse(dict(zip(route_labels,(broad,exact,palette),strict=True)),max(16,frame.size*4))
+    budget = max(16,frame.size*4)
+    scores = rank_fuse(dict(zip(route_labels,(broad,exact,palette),strict=True)),budget)
+    scores = top_up_coverage(scores,indexed,intent,visible,budget)
     ledger = []
-    for ref in sorted(scores,key=lambda ref:(-scores[ref][0],ref)):
+    for ref in ordered_candidates(scores):
         rating,evidence = scores[ref]
         entity = indexed.documents[ref]
         ledger.append(Hit(entity,rating,evidence,indexed.matched(ref,terms),labels[0]))

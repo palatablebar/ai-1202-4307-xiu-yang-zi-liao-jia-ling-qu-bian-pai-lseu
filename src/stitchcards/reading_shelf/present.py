@@ -14,9 +14,12 @@ def public_entry(chosen, rank):
 
 def compile_result(frame, query, retrieved, decided):
     classifications = defaultdict(int)
+    claim = decided.review.get('packet_claim', {})
+    shortages = tuple(claim.get('shortages', ()))
+    capacity = frame.size if claim.get('backfill', True) else max(0, frame.size - len(shortages))
     whitelist = []
     for candidate in decided.allowed:
-        if len(whitelist) >= frame.size:
+        if len(whitelist) >= capacity:
             break
         whitelist.append(public_entry(candidate,1+len(whitelist)))
     for rejected in decided.withheld:
@@ -42,17 +45,18 @@ def render(frame, terms, retrieval, policy):
     if terms.edition != policy.edition or retrieval.edition != terms.edition:
         raise Problem('RECEIPT_VERSION_MISMATCH', status=409)
     entries, reasons, metrics = compile_result(frame, terms, retrieval, policy)
+    claim = policy.review.get('packet_claim', {})
     receipt = {'status':'matched' if entries else 'insufficient_evidence', 'operation':'list-patterns',
                'rows':entries, 'metrics':metrics, 'filters':dict(sorted(reasons.items())),
                'query':{'effective':terms.changed,'follows_context':terms.carried,
                         'changes':[asdict(span) for span in terms.rewrites]},
                'business_checks':policy.review,'retrieval_paths':retrieval.route_counts, 'versions':{'terms':terms.edition,'index':retrieval.edition,
                    'policy':policy.edition,'receipt':policy.edition},
-               'business_result':operational_view(entries,reasons,terms), 'packet_shelf': packet_shelf(entries,metrics)}
+               'business_result':operational_view(entries,reasons,terms,claim), 'packet_shelf': packet_shelf(entries,metrics)}
     return Receipt(policy.edition, terms.stamp, policy.signal_head, frame.request, receipt)
 
 
-def operational_view(rows, suppressed, query):
+def operational_view(rows, suppressed, query, claim):
     first_position = {}
     signatures = set()
     for offset, card in enumerate(rows,1):
@@ -60,7 +64,8 @@ def operational_view(rows, suppressed, query):
         signatures.add(tuple(card['sources']))
     position = sorted(first_position.items(),key=lambda pair:pair[1])
     return {'groups_reached':len(first_position),'first_positions':dict(position),
-            'distinct_retrieval_paths':len(signatures),'front_page_size':len(rows)}
+            'distinct_retrieval_paths':len(signatures),'front_page_size':len(rows),
+            'shortages':list(claim.get('shortages', ())),'backfill':bool(claim.get('backfill', True))}
 
 
 def packet_shelf(rows, stat):

@@ -9,8 +9,8 @@
 | M1 | 来源登记 | 按来源编号和修订号记录提交，隔离格式异常及同版冲突。 | `src/stitchcards/pattern_stock/service.py`、`src/stitchcards/pattern_stock/manifest.py` | `tests/test_intake.py` |
 | M2 | 在线发布 | 事务提交当前索引、词典与授权指纹。撤回与收紧授权跨回滚保留。 | `src/stitchcards/packet_editions/service.py`、`src/stitchcards/packet_editions/reconcile.py` | `tests/test_edition.py` |
 | M3 | 查询理解 | 按生效窗口解读词典，以原文字符区间提供改写证据。 | `src/stitchcards/needle_intent/service.py`、`src/stitchcards/needle_intent/rewrite.py` | `tests/test_query.py` |
-| M4 | 多路检索 | 先检验可见范围，再融合文本倒排与第二条检索路径。 | `src/stitchcards/motif_postings/service.py`、`src/stitchcards/motif_postings/postings.py` | `tests/test_recall.py` |
-| M5 | 业务裁决 | 把候选裁决为可接受或排除，记录业务依据和必要的数值。 | `src/stitchcards/technique_mix/service.py`、`src/stitchcards/technique_mix/mix_rules.py` | `tests/test_policy.py` |
+| M4 | 多路检索 | 先检验可见范围（停发、占空即失效），再融合文本倒排与第二条检索路径，并为被点名针法保留候选。 | `src/stitchcards/motif_postings/service.py`、`src/stitchcards/motif_postings/postings.py` | `tests/test_recall.py` |
+| M5 | 业务裁决 | 把候选裁决为可接受或排除，首屏优先覆盖被点名针法，记录业务依据、缺货针法和必要的数值。 | `src/stitchcards/technique_mix/service.py`、`src/stitchcards/technique_mix/mix_rules.py` | `tests/test_policy.py` |
 | M6 | 线上事件 | 把停用、授权、观测和预约事件绑定在对象修订与生效时刻上。 | `src/stitchcards/packet_claims/service.py`、`src/stitchcards/packet_claims/fold.py` | `tests/test_events.py` |
 | M7 | 响应记录 | 记载查询序号与裁决，产生可对账的结果及操作证据。 | `src/stitchcards/reading_shelf/service.py`、`src/stitchcards/reading_shelf/present.py` | `tests/test_receipt.py` |
 
@@ -28,5 +28,10 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/stitchcards/motif_postings/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/stitchcards/reading_shelf/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/stitchcards/packet_editions/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| TRAP-56 | 停发或占空的样册进入倒排候选 | 余量为零的样册在召回阶段失效，首屏排位随之重算 | `src/stitchcards/motif_postings/contracts.py` | `tests/test_recall.py::TestRecall::test_fully_reserved_listing_fails_inverted_recall` |
+| TRAP-57 | 候选预算截断漏掉被点名的冷门针法 | 融合后为每个可供应的被点名针法补提候选 | `src/stitchcards/motif_postings/postings.py` | `tests/test_recall.py::TestRecall::test_named_technique_keeps_a_candidate_beyond_lane_budget` |
+| TRAP-58 | 稀有得分弱匹配压过贴题样册 | 具有文本证据的候选整体排在稀有得分候选之前 | `src/stitchcards/motif_postings/service.py` | `tests/test_recall.py::TestRecall::test_rarity_only_candidate_never_outranks_text_match` |
+| TRAP-59 | 首屏截断漏掉有货的点名针法 | 首屏窗口内优先覆盖每个被点名针法 | `src/stitchcards/technique_mix/mix_rules.py` | `tests/test_policy.py::TestDecision::test_front_page_offers_each_named_technique` |
+| TRAP-60 | 缺货针法未注明或补位不一致 | 按 `backfill` 设置留空或补位，结果注明缺货针法 | `src/stitchcards/technique_mix/mix_rules.py`、`src/stitchcards/reading_shelf/present.py` | `tests/test_policy.py::TestDecision::test_out_of_stock_technique_is_named_and_backfill_follows_setting` |
 
 变动的完整示例在 `sample_data/pattern-stock.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。
