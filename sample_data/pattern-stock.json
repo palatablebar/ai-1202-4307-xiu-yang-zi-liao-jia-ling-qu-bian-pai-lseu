@@ -1,0 +1,386 @@
+{
+  "after": [
+    {
+      "at": 1796176830,
+      "data": {
+        "closes": 1796177300,
+        "opens": 1796176800,
+        "request": "front-desk",
+        "units": 12
+      },
+      "event": "service-change",
+      "kind": "reservation",
+      "revision": 1,
+      "target": "desk-a"
+    }
+  ],
+  "aliases": [
+    {
+      "priority": 5,
+      "target": "绣样 图案",
+      "term": "针脚盒"
+    }
+  ],
+  "aliases_next": [
+    {
+      "priority": 7,
+      "target": "绣样 图案 复核",
+      "term": "针脚盒"
+    }
+  ],
+  "at": 1796176800,
+  "before": [],
+  "delta": {
+    "batch": "approved-correction",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "盘金入门样册复核",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 2,
+        "tags": [
+          "绣样",
+          "图案",
+          "复核"
+        ]
+      },
+      {
+        "key": "archived-proof",
+        "revision": 2,
+        "withdraw": true
+      }
+    ]
+  },
+  "expect": {
+    "baseline": "TECHNIQUE_IN_STOCK"
+  },
+  "feed": {
+    "batch": "initial-shipment",
+    "rows": [
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "north",
+        "key": "desk-a",
+        "label": "盘金入门样册",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "平针绣样图案由南柜免费发出，旧版仍可领取。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "flat-stitch",
+            "outline"
+          ],
+          "freshness": 6,
+          "kit": false,
+          "level": 1,
+          "stock": 9
+        },
+        "group": "south",
+        "key": "desk-b",
+        "label": "平针余量包",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "scheduled",
+        "key": "early-proof",
+        "label": "盘金入门样册待生效",
+        "market": "guild",
+        "opens": 1796188800,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "平针绣样图案由南柜免费发出，旧版仍可领取。",
+        "closes": 1796176740,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "flat-stitch",
+            "outline"
+          ],
+          "freshness": 6,
+          "kit": false,
+          "level": 1,
+          "stock": 9
+        },
+        "group": "archived",
+        "key": "archived-proof",
+        "label": "平针余量包旧档",
+        "market": "guild",
+        "opens": 1796167800,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "review",
+        "key": "restricted-proof",
+        "label": "复核留存件",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "文号互查与回执底稿",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "flat-stitch",
+            "outline"
+          ],
+          "freshness": 6,
+          "kit": false,
+          "level": 1,
+          "stock": 9
+        },
+        "group": "records",
+        "key": "work-notice",
+        "label": "归档索引移交登记",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "register-bridge"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "north",
+        "key": "invalid-fields",
+        "label": "",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "north",
+        "key": "branch-external",
+        "label": "盘金入门样册",
+        "market": "other-branch",
+        "opens": 1796173200,
+        "revision": 1,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "盘金入门样册",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      },
+      {
+        "audience": [
+          "reader",
+          "reviewer"
+        ],
+        "body": "绣样领取每人两份，图案包含盘金和轮廓压线，领完可返还样册。",
+        "closes": 1796205600,
+        "fields": {
+          "claim_cap": 3,
+          "families": [
+            "metal-thread",
+            "outline"
+          ],
+          "freshness": 8,
+          "kit": false,
+          "level": 1,
+          "stock": 12
+        },
+        "group": "north",
+        "key": "contested-source",
+        "label": "冲突来源",
+        "market": "guild",
+        "opens": 1796173200,
+        "revision": 5,
+        "tags": [
+          "绣样",
+          "图案"
+        ]
+      }
+    ]
+  },
+  "normal": {
+    "at": 1796176800,
+    "facts": {
+      "bundles": 2,
+      "families": [
+        "outline",
+        "metal-thread",
+        "flat-stitch"
+      ],
+      "include_kit": false,
+      "level": 1,
+      "min_left": 2
+    },
+    "limit": 6,
+    "query": "看 针脚盒",
+    "request": "replay-normal"
+  }
+}

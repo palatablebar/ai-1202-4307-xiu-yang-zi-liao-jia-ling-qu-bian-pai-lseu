@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "claim_cap": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "families": {
+      "kind": "words"
+    },
+    "freshness": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "kit": {
+      "kind": "bool"
+    },
+    "level": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "stock": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    }
+  },
+  "market": "guild",
+  "title": "绣样资料夹领取编排"
+}

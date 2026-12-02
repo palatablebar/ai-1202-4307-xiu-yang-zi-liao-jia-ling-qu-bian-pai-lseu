@@ -1,0 +1,10 @@
+[project]
+name = "stitchcards"
+version = "0.1.0"
+description = "绣样资料夹领取编排"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
